@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WordTally - Text Analysis Tool</title>
+    <meta name="description" content="A minimalist, real-time word and character counter with reading time estimation">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>WordTally</h1>
+            <button id="theme-toggle" aria-label="Toggle dark mode">
+                <span class="theme-icon">🌓</span>
+            </button>
+        </header>
+        
+        <main>
+            <div class="text-input-container">
+                <textarea 
+                    id="text-input" 
+                    placeholder="Start typing or paste your content here…"
+                    aria-label="Text input area"
+                    maxlength="10000"
+                    autofocus
+                ></textarea>
+            </div>
+            
+            <div class="stats-container">
+                <div class="stat">
+                    <span class="stat-value" id="word-count">0</span>
+                    <span class="stat-label">Words</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-value" id="char-count">0</span>
+                    <span class="stat-label">Characters</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-value" id="char-no-spaces">0</span>
+                    <span class="stat-label">No Spaces</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-value" id="reading-time">0</span>
+                    <span class="stat-label">Min Read</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-value" id="speaking-time">0</span>
+                    <span class="stat-label">Min Speak</span>
+                </div>
+            </div>
+            
+            <div class="actions">
+                <button id="copy-btn" class="btn" aria-label="Copy text to clipboard">
+                    <span class="btn-icon">📋</span> Copy Text
+                </button>
+                <button id="clear-btn" class="btn btn-outline" aria-label="Clear text">
+                    <span class="btn-icon">🗑️</span> Clear
+                </button>
+            </div>
+        </main>
+        
+        <footer>
+            <p>Made with ❤️ | WordTally v1.0</p>
+        </footer>
+    </div>
+    
+    <div id="toast" class="toast" aria-live="polite"></div>
+    
+    <script src="app.js"></script>
+</body>
+</html>
