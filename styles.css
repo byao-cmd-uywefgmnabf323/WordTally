@@ -86,6 +86,182 @@ main {
     gap: 1.5rem;
 }
 
+.top-controls {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+}
+
+.toggle-switch {
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+    gap: 0.5rem;
+}
+.toggle-switch input[type="checkbox"] {
+    display: none;
+}
+.toggle-switch .slider {
+    width: 36px;
+    height: 20px;
+    background: var(--border-color);
+    border-radius: 12px;
+    position: relative;
+    transition: background 0.3s;
+    margin-right: 0.3em;
+}
+.toggle-switch input[type="checkbox"]:checked + .slider {
+    background: var(--primary-color);
+}
+.toggle-switch .slider:after {
+    content: '';
+    position: absolute;
+    left: 3px;
+    top: 3px;
+    width: 14px;
+    height: 14px;
+    background: #fff;
+    border-radius: 50%;
+    transition: left 0.3s;
+}
+.toggle-switch input[type="checkbox"]:checked + .slider:after {
+    left: 19px;
+}
+.toggle-label {
+    font-size: 1rem;
+    color: var(--text-color);
+    opacity: 0.85;
+}
+
+.split-view {
+    display: flex;
+    flex-direction: row;
+    gap: 2rem;
+    width: 100%;
+}
+.editor-panel, .teleprompter-panel {
+    flex: 1 1 0;
+    min-width: 0;
+}
+.teleprompter-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    background: var(--card-bg);
+    border-radius: 0.5rem;
+    box-shadow: var(--shadow);
+    padding: 1rem;
+    margin-top: 0.5rem;
+    min-height: 320px;
+    max-height: 60vh;
+}
+.teleprompter-controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    justify-content: flex-start;
+}
+.sim-mode-toggles label {
+    margin-right: 0.8rem;
+    font-size: 1rem;
+    color: var(--primary-color);
+    font-weight: 500;
+}
+.teleprompter-view {
+    background: #fff;
+    color: #222;
+    font-size: 1.5rem;
+    line-height: 2.2rem;
+    padding: 1.5rem;
+    border-radius: 0.5rem;
+    box-shadow: var(--shadow);
+    height: 100%;
+    overflow-y: auto;
+    outline: none;
+    min-height: 180px;
+    max-height: 45vh;
+    transition: background 0.3s, color 0.3s;
+}
+[data-theme="dark"] .teleprompter-view {
+    background: #181f2a;
+    color: #f9fafb;
+}
+
+.highlight-overlay-container {
+    position: relative;
+    width: 100%;
+}
+.highlight-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    z-index: 2;
+    padding: 1.5rem;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: transparent;
+    background: none;
+    font-family: inherit;
+    border-radius: 0.5rem;
+    transition: background 0.3s;
+}
+.highlight-overlay .overused {
+    background: rgba(255, 85, 85, 0.35);
+    border-radius: 0.2em;
+}
+.highlight-overlay .complex {
+    background: rgba(52, 144, 220, 0.25);
+    border-radius: 0.2em;
+}
+.highlight-overlay .keyword {
+    font-weight: bold;
+    position: relative;
+    border-bottom: 1px dotted var(--primary-color);
+    cursor: pointer;
+}
+.highlight-overlay .keyword:hover::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: 0; bottom: 120%;
+    background: #222;
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.85em;
+    white-space: nowrap;
+    z-index: 10;
+    opacity: 0.95;
+}
+
+@media (max-width: 900px) {
+    .split-view {
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+    .teleprompter-panel {
+        max-height: 40vh;
+    }
+}
+
+@media (max-width: 600px) {
+    .teleprompter-view {
+        font-size: 1.1rem;
+        line-height: 1.6rem;
+        padding: 1rem;
+        min-height: 120px;
+        max-height: 25vh;
+    }
+    .teleprompter-panel {
+        padding: 0.5rem;
+    }
+}
+
 .text-input-container {
     flex: 1;
     display: flex;

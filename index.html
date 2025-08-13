@@ -20,14 +20,40 @@
         </header>
         
         <main>
-            <div class="text-input-container">
-                <textarea 
-                    id="text-input" 
-                    placeholder="Start typing or paste your content here…"
-                    aria-label="Text input area"
-                    maxlength="10000"
-                    autofocus
-                ></textarea>
+            <div class="top-controls">
+                <label class="toggle-switch">
+                    <input type="checkbox" id="highlight-toggle" aria-label="Highlight Mode">
+                    <span class="slider"></span>
+                    <span class="toggle-label">Highlight Mode</span>
+                </label>
+                <button id="simulation-btn" class="btn btn-outline" aria-label="Simulation Mode">Simulation Mode</button>
+            </div>
+            <div class="split-view" id="split-view">
+                <div class="editor-panel">
+                    <div class="text-input-container">
+                        <div class="highlight-overlay-container">
+                            <div id="highlight-overlay" class="highlight-overlay" aria-hidden="true"></div>
+                            <textarea 
+                                id="text-input" 
+                                placeholder="Start typing or paste your content here…"
+                                aria-label="Text input area"
+                                maxlength="10000"
+                                autofocus
+                            ></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="teleprompter-panel" id="teleprompter-panel" style="display:none;">
+                    <div class="teleprompter-controls">
+                        <div class="sim-mode-toggles">
+                            <label><input type="radio" name="sim-mode" value="reading" checked> Reading</label>
+                            <label><input type="radio" name="sim-mode" value="speaking"> Speaking</label>
+                        </div>
+                        <button id="teleprompter-play" class="btn" aria-label="Play simulation">▶️</button>
+                        <button id="teleprompter-pause" class="btn btn-outline" aria-label="Pause simulation">⏸️</button>
+                    </div>
+                    <div id="teleprompter-view" class="teleprompter-view" tabindex="0" aria-label="Teleprompter simulation"></div>
+                </div>
             </div>
             
             <div class="stats-container">

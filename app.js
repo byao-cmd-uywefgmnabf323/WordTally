@@ -176,6 +176,167 @@ document.addEventListener('DOMContentLoaded', () => {
     if (exportTxtBtn) exportTxtBtn.addEventListener('click', () => exportText('txt'));
     if (exportMdBtn) exportMdBtn.addEventListener('click', () => exportText('md'));
 
+    // --- Simulation Mode ---
+    const simulationBtn = document.getElementById('simulation-btn');
+    const splitView = document.getElementById('split-view');
+    const teleprompterPanel = document.getElementById('teleprompter-panel');
+    const teleprompterView = document.getElementById('teleprompter-view');
+    const teleprompterPlay = document.getElementById('teleprompter-play');
+    const teleprompterPause = document.getElementById('teleprompter-pause');
+    let teleprompterTimer = null;
+    let teleprompterPaused = true;
+    let teleprompterScrollTop = 0;
+    let teleprompterMode = 'reading';
+
+    function updateTeleprompterContent() {
+        teleprompterView.innerText = textInput.value;
+        teleprompterView.scrollTop = 0;
+        teleprompterScrollTop = 0;
+    }
+
+    function getTeleprompterDuration() {
+        const words = countWords(textInput.value);
+        return teleprompterMode === 'speaking'
+            ? (words / WORDS_PER_MINUTE_SPEAKING) * 60
+            : (words / WORDS_PER_MINUTE) * 60;
+    }
+
+    function startTeleprompter() {
+        if (!textInput.value.trim()) return;
+        teleprompterPaused = false;
+        teleprompterPlay.disabled = true;
+        teleprompterPause.disabled = false;
+        const duration = getTeleprompterDuration();
+        const view = teleprompterView;
+        const maxScroll = view.scrollHeight - view.clientHeight;
+        if (maxScroll <= 0) return;
+        const startTime = Date.now() - (teleprompterScrollTop / maxScroll) * duration * 1000;
+        function scrollStep() {
+            if (teleprompterPaused) return;
+            const elapsed = (Date.now() - startTime) / 1000;
+            const progress = Math.min(elapsed / duration, 1);
+            teleprompterScrollTop = progress * maxScroll;
+            view.scrollTop = teleprompterScrollTop;
+            if (progress < 1) {
+                teleprompterTimer = requestAnimationFrame(scrollStep);
+            } else {
+                teleprompterPlay.disabled = false;
+                teleprompterPause.disabled = true;
+                teleprompterPaused = true;
+            }
+        }
+        scrollStep();
+    }
+    function pauseTeleprompter() {
+        teleprompterPaused = true;
+        teleprompterPlay.disabled = false;
+        teleprompterPause.disabled = true;
+        if (teleprompterTimer) cancelAnimationFrame(teleprompterTimer);
+    }
+    if (simulationBtn) {
+        simulationBtn.addEventListener('click', () => {
+            teleprompterPanel.style.display = teleprompterPanel.style.display === 'none' ? 'flex' : 'none';
+            simulationBtn.classList.toggle('active');
+            if (teleprompterPanel.style.display !== 'none') {
+                updateTeleprompterContent();
+                pauseTeleprompter();
+            }
+        });
+    }
+    if (teleprompterPlay) teleprompterPlay.addEventListener('click', startTeleprompter);
+    if (teleprompterPause) teleprompterPause.addEventListener('click', pauseTeleprompter);
+    if (teleprompterView) teleprompterView.addEventListener('keydown', (e) => {
+        if (e.key === ' ' || e.key === 'Spacebar') {
+            e.preventDefault();
+            teleprompterPaused ? startTeleprompter() : pauseTeleprompter();
+        }
+    });
+    // Reading/Speaking toggle
+    document.querySelectorAll('input[name="sim-mode"]').forEach(radio => {
+        radio.addEventListener('change', (e) => {
+            teleprompterMode = e.target.value;
+            updateTeleprompterContent();
+            pauseTeleprompter();
+        });
+    });
+
+    // Update teleprompter on text change
+    if (textInput) textInput.addEventListener('input', updateTeleprompterContent);
+
+    // --- Highlight Mode ---
+    const highlightToggle = document.getElementById('highlight-toggle');
+    const highlightOverlay = document.getElementById('highlight-overlay');
+    const overlayContainer = document.querySelector('.highlight-overlay-container');
+    // Basic 3000-word list (sample, should be replaced with a real list for production)
+    const basicWords = new Set(["the","be","to","of","and","a","in","that","have","i","it","for","not","on","with","he","as","you","do","at","this","but","his","by","from","they","we","say","her","she","or","an","will","my","one","all","would","there","their","what","so","up","out","if","about","who","get","which","go","me"]); // ...
+    function getWordFrequency(text) {
+        const freq = {};
+        text.toLowerCase().replace(/[^\w\s']/g, '').split(/\s+/).forEach(word => {
+            if (!word) return;
+            freq[word] = (freq[word] || 0) + 1;
+        });
+        return freq;
+    }
+    function getKeywords(text) {
+        // Simple noun/verb guess: words not in basic list, >2 chars
+        const freq = getWordFrequency(text);
+        const entries = Object.entries(freq).filter(([w]) => w.length > 2);
+        entries.sort((a, b) => b[1] - a[1]);
+        return entries.slice(0, 5).map(([w]) => w);
+    }
+    function highlightText(text) {
+        if (!highlightToggle || !highlightToggle.checked) return '';
+        const freq = getWordFrequency(text);
+        const keywords = new Set(getKeywords(text));
+        const words = text.split(/(\s+)/);
+        return words.map(word => {
+            const clean = word.replace(/[^\w']/g, '').toLowerCase();
+            let classes = [];
+            let tooltip = '';
+            if (freq[clean] > 3) classes.push('overused');
+            if (!basicWords.has(clean) && clean.length > 2) classes.push('complex');
+            if (keywords.has(clean) && clean.length > 2) {
+                classes.push('keyword');
+                tooltip = `data-tooltip="${freq[clean]}×"`;
+            }
+            if (classes.length) {
+                return `<span class="${classes.join(' ')}" ${tooltip}>${word}</span>`;
+            } else {
+                return word;
+            }
+        }).join('');
+    }
+    function updateHighlightOverlay() {
+        if (!highlightOverlay || !highlightToggle) return;
+        if (!highlightToggle.checked) {
+            highlightOverlay.innerHTML = '';
+            highlightOverlay.style.display = 'none';
+            return;
+        }
+        highlightOverlay.innerHTML = highlightText(textInput.value);
+        highlightOverlay.style.display = 'block';
+    }
+    if (highlightToggle) highlightToggle.addEventListener('change', updateHighlightOverlay);
+    if (textInput) textInput.addEventListener('input', updateHighlightOverlay);
+    // Overlay follows scroll
+    if (textInput && highlightOverlay) {
+        textInput.addEventListener('scroll', () => {
+            highlightOverlay.scrollTop = textInput.scrollTop;
+        });
+    }
+    // Overlay resizes
+    if (textInput && highlightOverlay) {
+        textInput.addEventListener('input', () => {
+            highlightOverlay.style.height = textInput.scrollHeight + 'px';
+        });
+    }
+    // Keyboard accessibility for toggles
+    if (highlightToggle) {
+        highlightToggle.addEventListener('keydown', (e) => {
+            if (e.key === ' ' || e.key === 'Enter') highlightToggle.click();
+        });
+    }
+
     // --- Existing Listeners ---
     textInput.addEventListener('input', () => {
         updateStats();
@@ -199,11 +360,22 @@ document.addEventListener('DOMContentLoaded', () => {
             e.preventDefault();
             clearText();
         }
+        // Alt+S to toggle Simulation Mode
+        if ((e.altKey || e.metaKey) && e.key.toLowerCase() === 's') {
+            if (simulationBtn) simulationBtn.click();
+        }
+        // Alt+H to toggle Highlight Mode
+        if ((e.altKey || e.metaKey) && e.key.toLowerCase() === 'h') {
+            if (highlightToggle) highlightToggle.click();
+        }
     });
     
     // Initialize
     initTheme();
     updateStats();
+    updateHighlightOverlay();
+    updateTeleprompterContent();
+    pauseTeleprompter();
     
     // Show welcome message
     setTimeout(() => {
