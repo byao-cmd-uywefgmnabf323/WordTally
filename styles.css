@@ -253,21 +253,20 @@ footer {
     }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 500px) {
     .stats-container {
-        grid-template-columns: 1fr 1fr;
-        gap: 0.5rem;
+        grid-template-columns: 1fr;
+        gap: 0.4rem;
     }
-    
     .stat {
-        padding: 0.5rem;
+        padding: 0.4rem 0.7rem;
+        margin: 0 auto;
+        max-width: 95vw;
     }
-    
     .stat-value {
-        font-size: 1.25rem;
+        font-size: 1.05rem;
     }
-    
     .stat-label {
-        font-size: 0.75rem;
+        font-size: 0.72rem;
     }
 }

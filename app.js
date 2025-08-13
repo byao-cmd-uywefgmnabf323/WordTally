@@ -123,7 +123,60 @@ document.addEventListener('DOMContentLoaded', () => {
         textInput.style.height = textInput.scrollHeight + 'px';
     }
     
-    // Event Listeners
+    // --- Paste Cleaner ---
+    textInput.addEventListener('paste', (e) => {
+        e.preventDefault();
+        let paste = (e.clipboardData || window.clipboardData).getData('text');
+        // Strip URLs, extra spaces, and all formatting
+        // Remove URLs (keep only the text, not hyperlinks)
+        paste = paste.replace(/https?:\/\/[\w\-._~:/?#\[\]@!$&'()*+,;=%]+/gi, '');
+        // Remove extra spaces and newlines
+        paste = paste.replace(/[\u200B-\u200D\uFEFF]/g, ''); // Remove zero-width chars
+        paste = paste.replace(/\s+/g, ' ').replace(/\n+/g, '\n').trim();
+        // Insert cleaned text at cursor position
+        const start = textInput.selectionStart;
+        const end = textInput.selectionEnd;
+        const text = textInput.value;
+        textInput.value = text.slice(0, start) + paste + text.slice(end);
+        // Move cursor to end of pasted text
+        textInput.selectionStart = textInput.selectionEnd = start + paste.length;
+        updateStats();
+        autoResize();
+        showToast('Text cleaned');
+    });
+
+    // --- Export Functionality ---
+    function getTimestamp() {
+        const now = new Date();
+        const pad = n => n.toString().padStart(2, '0');
+        return `${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`;
+    }
+
+    function exportText(ext) {
+        const content = textInput.value;
+        if (!content) {
+            showToast('Nothing to export!');
+            return;
+        }
+        const blob = new Blob([content], { type: 'text/plain' });
+        const filename = `wordtally-${getTimestamp()}.${ext}`;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+            document.body.removeChild(a);
+            URL.revokeObjectURL(a.href);
+        }, 100);
+    }
+
+    const exportTxtBtn = document.getElementById('export-txt-btn');
+    const exportMdBtn = document.getElementById('export-md-btn');
+    if (exportTxtBtn) exportTxtBtn.addEventListener('click', () => exportText('txt'));
+    if (exportMdBtn) exportMdBtn.addEventListener('click', () => exportText('md'));
+
+    // --- Existing Listeners ---
     textInput.addEventListener('input', () => {
         updateStats();
         autoResize();
